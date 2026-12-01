@@ -21,11 +21,7 @@
   </ul>
 {{ else }}
   {{/* /start/: the pathfinder, plus every path as a plain link */}}
-  <div class="prose">
-    <h1>{{ .Title }}</h1>
-    {{ with index $p.framing "home-intro" }}<p class="lede">{{ . }}</p>{{ end }}
-  </div>
-  {{ partial "pathfinder.html" (dict) }}
+  {{ partial "pathfinder-intro.html" . }}
   <section class="all-paths" aria-labelledby="all-paths">
     <h2 id="all-paths">All paths</h2>
     {{ range $p.situations }}

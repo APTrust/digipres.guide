@@ -1,15 +1,5 @@
 {{ define "main" }}
-{{ $p := hugo.Data.paths }}
-<div class="home-hero prose">
-  <h1>{{ .Title }}</h1>
-  {{ with index $p.framing "home-intro" }}<p class="lede">{{ . }}</p>{{ end }}
-</div>
-
-<section class="home-panel" aria-label="Find your path">
-  {{ partial "pathfinder.html" (dict) }}
-  <noscript><p>Choose your situation and resources from the list of <a href="{{ "start/" | relURL }}">all paths</a>.</p></noscript>
-  <p class="browse"><a href="{{ "start/" | relURL }}">Browse all paths</a></p>
-</section>
+{{ partial "pathfinder-intro.html" . }}
 
 <h2 class="home-section-title">Read the full toolkit</h2>
 <div class="prose">
@@ -29,7 +19,7 @@
 
 <h2 class="home-section-title">Also in the toolkit</h2>
 <ul class="also-list">
-  {{ range slice "/introduction" "/tools" "/checklists" "/glossary" "/conclusion" "/works-cited" "/about" }}
+  {{ range slice "/introduction" "/tools" "/checklists" "/glossary" "/conclusion" "/references" "/further-reading" "/about" }}
   {{ with site.GetPage . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
   {{ end }}
 </ul>

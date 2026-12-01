@@ -1,5 +1,5 @@
 ---
-title: "The digital preservation community"
+title: "Building Digital Preservation Knowledge, Skills, and Abilities"
 stub: true
 ---
 

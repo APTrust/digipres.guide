@@ -1,5 +1,5 @@
 ---
-title: "Policies and policy frameworks"
+title: "The Digital Preservation Community"
 stub: true
 ---
 

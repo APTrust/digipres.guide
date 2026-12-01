@@ -1,5 +1,5 @@
 ---
-title: "Checking integrity over time"
+title: "Disaster Recovery and Business Continuity"
 stub: true
 ---
 

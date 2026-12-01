@@ -14,7 +14,7 @@
   {{ with site.GetPage (printf "/%s" $id) }}
   {{ $phase := . }}
   {{ range $j, $sec := partial "phase-sections.html" . }}
-  {{ $lists := findRE `(?s)<ul class="checklist">.*?</ul>` .Content }}
+  {{ $lists := findRE `(?s)(?:<p class="checklist-(?:title|note|group)">.*?</p>\s*)*<ul class="checklist">.*?</ul>` .Content }}
   {{ with $lists }}
   {{ $found = add $found 1 }}
   {{ $sid := $sec.File.ContentBaseName }}

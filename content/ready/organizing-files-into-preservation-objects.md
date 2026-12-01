@@ -1,5 +1,5 @@
 ---
-title: "Organizing files into preservation objects"
+title: "Organizing Files Into Preservation Objects"
 stub: true
 ---
 

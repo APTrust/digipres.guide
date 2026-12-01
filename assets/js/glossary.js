@@ -2,9 +2,12 @@
 // Glossary helpers, all optional extras on top of the /glossary/ page:
 //  - links the first use of each glossary term in every part of the toolkit
 //    text marked [data-glossary-scope] to its definition;
+//  - shows a short definition in a tooltip when a term link is hovered or
+//    focused (Escape hides it; pointer can move onto it);
 //  - opens those links, and any [data-glossary-open] button, in a searchable
 //    side panel (#glossary-panel) instead of leaving the page;
-//  - adds a "Find a term" filter to the glossary page ([data-glossary-filter]).
+//  - adds a "Find a term" filter to the glossary page ([data-glossary-filter])
+//    and a copy-link button beside each term ([data-copy-term]).
 (function () {
   "use strict";
   // Matomo event, if analytics is loaded (see analytics.js). Fixed values only, never typed text.
@@ -73,6 +76,39 @@
           break; // first use in this part of the text only
         }
       });
+    });
+  }
+
+  // ---------- Tooltips (tooltip.js) ----------
+  function shortText(html) {
+    var div = document.createElement("div");
+    div.innerHTML = html;
+    var first = div.querySelector("p, li") || div;
+    var t = first.textContent.trim().replace(/\s+/g, " ");
+    return t.length > 220 ? t.slice(0, 220).replace(/\s+\S*$/, "") + "…" : t;
+  }
+
+  function setUpTips(g) {
+    if (!window.DPTip) return;
+    var byId = {};
+    g.terms.forEach(function (t) { byId[t.id] = t; });
+    window.DPTip.attach("a.term-link", function (a) {
+      var t = byId[a.dataset.term];
+      if (!t || !t.definitions.length) return Promise.resolve(null);
+      var d = t.definitions[0];
+      var more = t.definitions.length - 1;
+      var box = document.createDocumentFragment();
+      var name = document.createElement("strong");
+      name.textContent = t.term;
+      var text = document.createElement("p");
+      text.textContent = shortText(d.html);
+      var src = document.createElement("p");
+      src.className = "source";
+      src.textContent = "— " + d.source + (more ? " (and " + more + " more)" : "") + ". Select the term for the full entry.";
+      box.appendChild(name);
+      box.appendChild(text);
+      box.appendChild(src);
+      return Promise.resolve(box);
     });
   }
 
@@ -168,6 +204,7 @@
       var a = e.target.closest("a.term-link");
       if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
+      if (window.DPTip) window.DPTip.hide();
       track("Glossary", "Open term", a.dataset.term);
       openPanel(a.dataset.term, a);
     });
@@ -178,8 +215,54 @@
     });
 
     if (document.querySelector("[data-glossary-scope]")) {
-      load().then(linkTerms).catch(function () {});
+      load().then(function (g) { linkTerms(g); setUpTips(g); }).catch(function () {});
     }
+  }
+
+  // ---------- Copy a term's link (glossary page) ----------
+  // Older copy method, for browsers or frames where the Clipboard API is blocked.
+  function copyByCommand(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        if (!copyByCommand(text)) throw new Error("copy failed");
+      });
+    }
+    return copyByCommand(text) ? Promise.resolve() : Promise.reject(new Error("copy failed"));
+  }
+
+  if (navigator.clipboard || (document.queryCommandSupported && document.queryCommandSupported("copy"))) {
+    document.querySelectorAll("[data-copy-term]").forEach(function (b) {
+      var status = b.parentNode.querySelector(".term-copy-status");
+      var timer = 0;
+      b.hidden = false;
+      b.addEventListener("click", function () {
+        var id = b.dataset.copyTerm;
+        var url = window.location.origin + window.location.pathname + "#" + id;
+        copyText(url).then(function () {
+          status.textContent = "Link copied";
+          track("Glossary", "Copy link", id);
+        }, function () {
+          history.replaceState(null, "", "#" + id);
+          status.textContent = "Couldn't copy; the link is in the address bar";
+        });
+        clearTimeout(timer);
+        timer = setTimeout(function () { status.textContent = ""; }, 3000);
+      });
+    });
   }
 
   // ---------- Filter on the glossary page ----------

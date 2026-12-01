@@ -19,9 +19,12 @@
         <li><a class="nav-phase phase-{{ .Section }}" href="{{ .RelPermalink }}"{{ if eq $.Section .Section }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
         {{ end }}
         {{ end }}
-        {{ range slice "/tools" "/glossary" "/checklists" }}
+        {{ range slice "/tools" "/glossary" "/checklists" "/further-reading" }}
         {{ with site.GetPage . }}
-        <li><a href="{{ .RelPermalink }}"{{ if eq $.Section .Section }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
+        {{/* Current when on this page, or inside this section (top-level pages like
+             Further Reading have no section, so comparing sections alone would match the home page). */}}
+        {{ $current := or (eq $.RelPermalink .RelPermalink) (and .IsSection (eq $.Section .Section)) }}
+        <li><a href="{{ .RelPermalink }}"{{ if $current }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
         {{ end }}
         {{ end }}
         {{ with site.GetPage "/search" }}

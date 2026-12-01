@@ -1,12 +1,12 @@
 {{/*
   Previous / next links through the toolkit in reading order:
-  Introduction, LEARN, READY, CURATE, PRESERVE, Conclusion, Works Cited.
+  Introduction, LEARN, READY, CURATE, PRESERVE, Conclusion, References, Further Reading.
   Pages that don't exist yet (the private text) are skipped.
 */}}
 {{ $chain := slice }}
 {{ range slice "/introduction" }}{{ with site.GetPage . }}{{ $chain = $chain | append . }}{{ end }}{{ end }}
 {{ range site.Params.phases }}{{ with site.GetPage (printf "/%s" .) }}{{ $chain = $chain | append . }}{{ end }}{{ end }}
-{{ range slice "/conclusion" "/works-cited" }}{{ with site.GetPage . }}{{ $chain = $chain | append . }}{{ end }}{{ end }}
+{{ range slice "/conclusion" "/references" "/further-reading" }}{{ with site.GetPage . }}{{ $chain = $chain | append . }}{{ end }}{{ end }}
 {{ $i := -1 }}
 {{ range $k, $p := $chain }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $i = $k }}{{ end }}{{ end }}
 {{ if ge $i 0 }}

@@ -240,15 +240,15 @@ textarea { width: 100%; resize: vertical; }
 .form-status.ok { border-left: 4px solid var(--accent); background: var(--surface); padding: .75rem 1rem; }
 .form-status.error { border-left: 4px solid var(--focus); background: var(--surface); padding: .75rem 1rem; }
 
-/* ---------- Home ---------- */
-.home-hero { max-width: 52rem; }
-.home-hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
-.home-panel {
+/* ---------- Home and /start/: the pathfinder intro (_partials/pathfinder-intro.html) ---------- */
+.finder-hero { max-width: 52rem; }
+.finder-hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+.finder-panel {
   background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) * 2);
   padding: clamp(1rem, 3vw, 2rem); max-width: 56rem; margin: 1.5rem 0;
 }
-.home-panel .pathfinder { margin: 0; }
-.home-panel noscript p, .home-panel .browse { margin: .75rem 0 0; }
+.finder-panel .pathfinder { margin: 0; }
+.finder-panel noscript p, .finder-panel .browse { margin: .75rem 0 0; }
 .home-section-title { font-size: 1.4rem; margin-top: 3rem; }
 
 .phase-list {
@@ -366,6 +366,9 @@ textarea { width: 100%; resize: vertical; }
 .footnotes { font-size: .875rem; color: var(--muted); border-top: 1px dashed var(--border); margin-top: 1.5rem; }
 .footnotes p, .footnotes li { font-size: .9375rem; font-family: var(--font-ui); }
 .footnotes ol { padding-left: 1.25rem; }
+.footnotes > hr { display: none; } /* goldmark's rule; the border above already separates the notes */
+.phase-notes { border-top: 1px solid var(--border); margin-top: 3rem; padding-top: .5rem; }
+.phase-notes h2 { font-size: 1.25rem; color: var(--text); }
 
 .reading-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
 .reading-pager a { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem 1rem; font-weight: 700; text-decoration: none; }
@@ -384,6 +387,16 @@ textarea { width: 100%; resize: vertical; }
 .checklist label:has(input:checked) { color: var(--muted); }
 blockquote:has(> .checklist) { padding-block: .25rem; }
 .checklist-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; color: var(--muted); margin: -.25rem 0 1rem; }
+.checklist-title { font-family: var(--font-ui); font-size: 1.05rem; margin: 1.75rem 0 .25rem; padding-top: .75rem; border-top: 2px solid var(--phase); }
+.checklist-title::before { content: "Checklist: "; color: var(--muted); font-weight: 600; }
+.checklist-group { font-family: var(--font-ui); font-size: .9375rem; margin: 1rem 0 0; }
+.checklist-group + .checklist, .checklist-title + .checklist { margin-top: .5rem; }
+.checklist-note { color: var(--muted); margin: .25rem 0; }
+
+.bibliography { list-style: none; padding: 0; }
+.bibliography li { padding-left: 2rem; text-indent: -2rem; margin: .6rem 0; overflow-wrap: anywhere; }
+.reference { padding-left: 2rem; text-indent: -2rem; overflow-wrap: anywhere; scroll-margin-top: 1rem; }
+.reference:target { background: var(--highlight-bg); color: var(--highlight-text); }
 
 .worksheet { border-top: 1px solid var(--border); padding-top: .5rem; margin-top: 2rem; }
 .worksheet h2 { font-size: 1.35rem; margin-bottom: .25rem; }
@@ -407,6 +420,31 @@ blockquote:has(> .checklist) { padding-block: .25rem; }
 
 a.term-link { color: inherit; text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: .2em; }
 a.term-link:hover { color: var(--accent); }
+
+/* Short definition shown on hover or keyboard focus of a term link. */
+.term-tip {
+  position: absolute; z-index: 50; max-width: min(22rem, calc(100vw - 2rem));
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 6px 20px rgb(0 0 0 / .15);
+  padding: .6rem .8rem; font-family: var(--font-ui); font-size: .875rem; line-height: 1.45;
+  overflow-wrap: anywhere; box-sizing: border-box;
+}
+.term-tip[hidden] { display: none; }
+.term-tip strong { display: block; margin-bottom: .2rem; }
+.term-tip p { margin: 0; }
+.term-tip .source { color: var(--muted); margin-top: .35rem; }
+
+/* Copy-link button beside each term on the glossary page. */
+.term-head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin: 1.75rem 0 .5rem; }
+.term-head h3 { margin: 0; }
+.term-copy {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid transparent; border-radius: var(--radius);
+  background: none; color: var(--muted); cursor: pointer;
+}
+.term-copy:hover, .term-copy:focus-visible { color: var(--accent); border-color: var(--border); background: var(--surface); }
+.term-copy svg { width: 1.1rem; height: 1.1rem; }
+.term-copy-status { font-family: var(--font-ui); font-size: .8125rem; font-weight: 600; color: var(--accent); }
 
 .glossary-panel {
   margin: 0 0 0 auto; height: 100%; max-height: none; width: min(28rem, 100%);
@@ -481,7 +519,7 @@ a.term-link:hover { color: var(--accent); }
   body { font-size: 11pt; }
   .skip-link, .preview-banner, .site-header, .site-footer, .toc, .reading-pager,
   .section-end, .anchor, .path-aside, .checklist-status button, .no-print,
-  .pathfinder, .tool-filters, .glossary-panel { display: none !important; }
+  .pathfinder, .tool-filters, .glossary-panel, .term-tip, .term-copy { display: none !important; }
   main { padding: 0; max-width: none; }
   .phase-layout { display: block; }
   .phase-head, .phase-body, .prose { max-width: none; }

@@ -22,6 +22,8 @@
         {{ partial "toc-headings.html" (dict "headings" .Fragments.Headings "sid" $sid) }}
       </li>
       {{ end }}
+      {{ $hasNotes := false }}{{ range $sections }}{{ if strings.Contains (string .Content) "role=\"doc-endnotes\"" }}{{ $hasNotes = true }}{{ end }}{{ end }}
+      {{ if $hasNotes }}<li><a href="#notes">Notes</a></li>{{ end }}
     </ol>
     <p class="toc-tools">
       <button type="button" class="button-quiet" data-glossary-open hidden>Glossary</button>
@@ -31,17 +33,39 @@
 
   <div class="phase-body" data-pagefind-body>
 
+    {{/*
+      Footnotes: each section's notes are moved out of the section and listed
+      together at the end of the page, numbered through the whole page. The
+      note IDs are already unique per section (enableAutoIDPrefix), so links
+      between a reference and its note keep working.
+    */}}
+    {{ $notes := slice }}
+    {{ $numbers := dict }}
     {{ range $i, $s := $sections }}
     {{ $sid := .File.ContentBaseName }}
+    {{ $html := string .Content }}
+    {{ with findRE `(?s)<div class="footnotes" role="doc-endnotes">.*?</ol>\s*</div>` $html 1 }}
+      {{ $block := index . 0 }}
+      {{ $html = replace $html $block "" }}
+      {{ range findRE `(?s)<li id="[^"]*fn:.*?</li>` $block }}{{ $notes = $notes | append . }}{{ end }}
+    {{ end }}
+    {{ range findRE `<a href="#[^"]*fn:[^"]*" class="footnote-ref" role="doc-noteref">\d+</a>` $html }}
+      {{ $target := replaceRE `^<a href="([^"]*)".*$` "$1" . }}
+      {{ if not (index $numbers $target) }}{{ $numbers = merge $numbers (dict $target (add (len $numbers) 1)) }}{{ end }}
+      {{ $html = replace $html . (replaceRE `>\d+</a>$` (printf ">%d</a>" (index $numbers $target)) .) 1 }}
+    {{ end }}
     <section class="toolkit-section" id="{{ $sid }}" aria-labelledby="{{ $sid }}-title" data-glossary-scope data-checklist="{{ $.Section }}/{{ $sid }}">
       <h2 id="{{ $sid }}-title" class="has-anchor"><span class="sec-num">{{ $n }}.{{ add $i 1 }}</span> {{ .Title }}<a class="anchor" href="#{{ $sid }}" aria-label="Link to “{{ .Title }}”">#</a></h2>
-      {{ .Content }}
-      <p class="section-end">
-        <a href="#top">Back to top</a>
-        {{ if lt (add $i 1) (len $sections) }}{{ with index $sections (add $i 1) }}
-        <span aria-hidden="true">·</span> Next: <a href="#{{ .File.ContentBaseName }}">{{ .Title }}</a>
-        {{ end }}{{ end }}
-      </p>
+      {{ $html | safeHTML }}
+      <p class="section-end"><a href="#top">Back to top</a></p>
+    </section>
+    {{ end }}
+
+    {{ with $notes }}
+    <section class="footnotes phase-notes" id="notes" role="doc-endnotes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Notes</h2>
+      <ol>{{ range . }}{{ . | safeHTML }}{{ end }}</ol>
+      <p class="section-end"><a href="#top">Back to top</a></p>
     </section>
     {{ end }}
 

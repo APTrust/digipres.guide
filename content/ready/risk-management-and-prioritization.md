@@ -1,5 +1,5 @@
 ---
-title: "Disaster recovery and business continuity"
+title: "Risk Management and Prioritization"
 stub: true
 ---
 

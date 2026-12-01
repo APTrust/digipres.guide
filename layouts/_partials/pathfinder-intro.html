@@ -1,0 +1,16 @@
+{{/*
+  The "Start where you are" heading, intro, and pathfinder form, shared by the
+  home page and /start/ so both look the same. Pass the page as the context;
+  the heading is its title.
+*/}}
+{{ $p := hugo.Data.paths }}
+<div class="finder-hero prose">
+  <h1>{{ .Title }}</h1>
+  {{ with index $p.framing "home-intro" }}<p class="lede">{{ . }}</p>{{ end }}
+</div>
+
+<section class="finder-panel" aria-label="Find your path">
+  {{ partial "pathfinder.html" (dict) }}
+  <noscript><p>Choose your situation and resources from the list of <a href="{{ "start/" | relURL }}">all paths</a>.</p></noscript>
+  {{ if .IsHome }}<p class="browse"><a href="{{ "start/" | relURL }}">Browse all paths</a></p>{{ end }}
+</section>

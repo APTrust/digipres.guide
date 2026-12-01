@@ -1,5 +1,5 @@
 ---
-title: "Tools and workflows"
+title: "What’s in your Toolbox?"
 stub: true
 ---
 

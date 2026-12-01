@@ -7,3 +7,4 @@ resources/_gen/
 .claude
 private/
 CLAUDE.md
+__pycache__/

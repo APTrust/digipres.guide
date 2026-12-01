@@ -144,7 +144,7 @@ situations:
       - n: 4
         title: "Organize into preservation objects"
         blurb: "Choose a level (item, folder, or collection) and a standard folder layout for master files, access files, and metadata."
-        section: "ready/organizing-files"
+        section: "ready/organizing-files-into-preservation-objects"
         tools: []
         varies: false
       - n: 5
@@ -159,7 +159,7 @@ situations:
       - n: 6
         title: "Record where everything goes"
         blurb: "Note each object's storage location in your catalog or a tracking spreadsheet, so you can find it again."
-        section: "ready/documentation"
+        section: "ready/documentation-and-record-keeping"
         tools:
           - "spreadsheet"
         varies: false
@@ -287,7 +287,7 @@ situations:
       - n: 2
         title: "Find out who's responsible"
         blurb: "Ask which departments created what, and whether a records retention schedule applies. Some files only need keeping for a set time."
-        section: "ready/policies"
+        section: "ready/policies-and-policy-frameworks"
         tools: []
         varies: false
       - n: 3
@@ -349,13 +349,13 @@ situations:
       - n: 1
         title: "Plan preservation into the budget"
         blurb: "Count the storage and staff time each file will need for years after the project ends. Preservation protects what the grant paid for."
-        section: "learn/why-it-matters"
+        section: "learn/why-is-digital-preservation-so-important"
         tools: []
         varies: false
       - n: 2
         title: "Decide on structure and names before you scan"
         blurb: "Choose how files group into objects, a standard folder layout, and a naming convention. Write it down."
-        section: "ready/organizing-files"
+        section: "ready/organizing-files-into-preservation-objects"
         tools: []
         varies: false
       - n: 3
@@ -376,7 +376,7 @@ situations:
       - n: 5
         title: "Record what you made"
         blurb: "Track each object, where it's stored, and when it was deposited, in your catalog or a spreadsheet."
-        section: "ready/documentation"
+        section: "ready/documentation-and-record-keeping"
         tools:
           - "spreadsheet"
         varies: false
@@ -423,7 +423,7 @@ situations:
       - n: 2
         title: "Check their integrity"
         blurb: "Re-run checksums and compare them with your records. If you've never made checksums, make them now; that's your baseline."
-        section: "preserve/checking-integrity"
+        section: "preserve/checking-integrity-over-time"
         tools:
           - "checksum-corz"
           - "quickhash"
@@ -443,7 +443,7 @@ situations:
       - n: 3
         title: "Replace anything that fails"
         blurb: "Restore a damaged file from a copy you've confirmed is good, then write down what you did."
-        section: "preserve/restoring-a-file"
+        section: "preserve/restoring-a-corrupted-file"
         tools: []
         varies: false
       - n: 4
@@ -465,7 +465,7 @@ situations:
       - n: 6
         title: "Write down who does what"
         blurb: "Name who runs the checks, how often, and who reads the reports, so the work doesn't depend on one person's memory."
-        section: "ready/documentation"
+        section: "ready/documentation-and-record-keeping"
         tools: []
         varies: false
       - n: 7
@@ -556,7 +556,7 @@ situations:
       - n: 2
         title: "Find your community"
         blurb: "Join the NDSA (it's free) or a regional group. Others have already solved the problems you're facing."
-        section: "learn/community"
+        section: "learn/the-digital-preservation-community"
         tools: []
         varies: false
       - n: 3
@@ -593,7 +593,7 @@ situations:
       - n: 5
         title: "Assess where you are"
         blurb: "DPC RAM shows your capacity across technology, organization, and resources, and helps you pick what to work on next."
-        section: "ready/knowledge-skills"
+        section: "ready/building-digital-preservation-knowledge-skills-and-abilities"
         tools:
           - "dpc-ram"
           - "ndsa-levels"
@@ -601,13 +601,13 @@ situations:
       - n: 6
         title: "Name your biggest risks"
         blurb: "List what could go wrong, how likely it is, and how bad it would be. Start with the top few."
-        section: "ready/risk-management"
+        section: "ready/risk-management-and-prioritization"
         tools: []
         varies: false
       - n: 7
         title: "Write a first policy"
         blurb: "A short digital preservation policy is enough to start. Adapt a published template rather than writing from scratch."
-        section: "ready/policies"
+        section: "ready/policies-and-policy-frameworks"
         tools:
           - "dpc-policy-toolkit"
           - "orbis-policy-builder"

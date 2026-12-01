@@ -3,7 +3,7 @@
 """Convert the path data workbook (.xlsx) into the site's data files.
 
 Usage:
-    python3 scripts/convert_path_data.py path/to/path-data.xlsx [--stubs]
+    python3 scripts/convert_path_data.py path/to/path-data.xlsx
 
 Download the team's Google Sheet as .xlsx (File > Download > Microsoft Excel)
 and run this from the repository root. It rewrites, from scratch:
@@ -11,16 +11,17 @@ and run this from the repository root. It rewrites, from scratch:
     data/paths.yaml     levels, situations with their steps, framing copy
     data/tools.yaml     the Tools tab
     data/storage.yaml   the Storage options tab
-    data/sections.yaml  the Sections tab
 
 Re-run it whenever the sheet changes; rows added, edited, or deleted in the
 sheet are added, edited, or deleted on the site. Before writing anything it
 checks every cross-reference (situation, level, section, tool, and storage IDs)
 and stops with a list of problems, naming the tab and row, if any are wrong.
 
---stubs also creates a placeholder page in content/ for any section on the
-Sections tab that doesn't have a page yet, so path links always resolve.
-Existing pages are never touched.
+Toolkit sections come from the manuscript, not the sheet: section IDs are made
+from the manuscript's headings by scripts/import_manuscript.py, which writes
+data/sections.yaml. Each step's section_id must be one of those. The sheet's
+Sections tab is a copy for the team's dropdown; the converter reports any
+difference between it and data/sections.yaml so it can be updated.
 
 Uses only the Python standard library.
 """
@@ -37,10 +38,19 @@ NS = {
     "rel": "http://schemas.openxmlformats.org/package/2006/relationships",
 }
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-SECTION_RE = re.compile(r"^(learn|ready|curate|preserve)/[a-z0-9]+(-[a-z0-9]+)*$")
 ROOT = Path(__file__).resolve().parent.parent
 
 errors = []
+warnings = []
+
+
+def manuscript_sections():
+    """Section IDs from data/sections.yaml, written by scripts/import_manuscript.py."""
+    path = ROOT / "data" / "sections.yaml"
+    if not path.exists():
+        errors.append("data/sections.yaml is missing; run scripts/import_manuscript.py first.")
+        return set()
+    return set(re.findall(r'^- id: "([^"]+)"', path.read_text(encoding="utf-8"), re.M))
 
 
 def err(tab, row, msg):
@@ -182,7 +192,6 @@ def convert(sheets):
     tools = records(sheets, "Tools", {
         "id": "tool_id", "name": "Name", "url": "URL", "platform": "Platform", "cost": "Cost",
         "used_for": "Used for", "note": "One-line note"})
-    sections = records(sheets, "Sections", {"id": "section_id", "phase": "Phase", "title": "Section title"})
     if errors:
         return None
 
@@ -194,13 +203,19 @@ def convert(sheets):
             if tab != "Framing copy" and not (r.get("title") or r.get("name")):
                 err(tab, r["_row"], f"'{r['id']}' has no title or name.")
         unique(tab, recs, "id", label)
-    for r in sections:
-        check_id("Sections", r["_row"], r["id"], "section_id", SECTION_RE)
-    unique("Sections", sections, "id", "section_id")
 
     level_ids = [r["id"] for r in levels]
     sit_ids = {r["id"] for r in situations}
-    sec_ids = {r["id"] for r in sections}
+    sec_ids = manuscript_sections()
+    sheet_sections = records(sheets, "Sections", {"id": "section_id"}) if "Sections" in sheets else []
+    sheet_ids = {r["id"] for r in sheet_sections}
+    if sheet_sections and sheet_ids != sec_ids:
+        for sid in sorted(sec_ids - sheet_ids):
+            warnings.append(f"Sections tab: add '{sid}' (a section in the manuscript).")
+        for r in sheet_sections:
+            if r["id"] not in sec_ids:
+                warnings.append(f"Sections tab, row {r['_row']}: '{r['id']}' isn't a section in the manuscript; "
+                                f"replace or delete it.")
     tool_ids = {r["id"] for r in tools}
     stor_ids = {r["id"] for r in storage}
 
@@ -216,7 +231,8 @@ def convert(sheets):
         if not s["title"]:
             err("Steps", row, "Step title is empty.")
         if s["section"] and s["section"] not in sec_ids:
-            err("Steps", row, f"section '{s['section']}' isn't on the Sections tab.")
+            err("Steps", row, f"section '{s['section']}' isn't a section in the manuscript "
+                               f"(see data/sections.yaml).")
         for t in split_ids(s["tools"]):
             if t not in tool_ids:
                 err("Steps", row, f"tool '{t}' isn't on the Tools tab.")
@@ -278,7 +294,6 @@ def convert(sheets):
         "paths": paths,
         "tools": [{k: r[k] for k in ("id", "name", "url", "platform", "cost", "used_for", "note")} for r in tools],
         "storage": [{k: r[k] for k in ("id", "name", "what", "cost", "offsite", "examples")} for r in storage],
-        "sections": [{k: r[k] for k in ("id", "phase", "title")} for r in sections],
     }
 
 
@@ -320,33 +335,15 @@ def to_yaml(v, indent=0):
     return " " + scalar(v)
 
 
-def write_yaml(name, data, source):
-    text = (f"# Generated by scripts/convert_path_data.py from {source}.\n"
-            f"# Don't edit by hand: change the sheet and re-run the converter.\n")
+def write_yaml(name, data, source, by="scripts/convert_path_data.py",
+               how="change the sheet and re-run the converter"):
+    text = (f"# Generated by {by} from {source}.\n"
+            f"# Don't edit by hand: {how}.\n")
     text += to_yaml(data).lstrip("\n") + "\n"
     path = ROOT / "data" / name
     path.parent.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
-
-
-def write_stubs(sections):
-    made = []
-    for s in sections:
-        phase, slug = s["id"].split("/")
-        page = ROOT / "content" / phase / f"{slug}.md"
-        if page.exists():
-            continue
-        page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text(
-            "---\n"
-            f"title: {json.dumps(s['title'], ensure_ascii=False)}\n"
-            "stub: true\n"
-            "---\n\n"
-            "This section is coming soon. It will be imported from the final manuscript in January 2027.\n",
-            encoding="utf-8")
-        made.append(page.relative_to(ROOT))
-    return made
 
 
 def main(argv):
@@ -360,11 +357,10 @@ def main(argv):
         for e in errors:
             print("  - " + e, file=sys.stderr)
         sys.exit(1)
-    for name in ("paths", "tools", "storage", "sections"):
+    for w in warnings:
+        print("note: " + w)
+    for name in ("paths", "tools", "storage"):
         print("wrote", write_yaml(f"{name}.yaml", data[name], src.name).relative_to(ROOT))
-    if "--stubs" in argv:
-        for p in write_stubs(data["sections"]):
-            print("stub ", p)
     p = data["paths"]
     print(f"{len(p['situations'])} situations x {len(p['levels'])} levels = "
           f"{len(p['situations']) * len(p['levels'])} paths, "

@@ -1,9 +1,17 @@
 {{/*
-  Reading aids for toolkit text: the glossary side panel (with glossary terms
-  linked from the text) and interactive checklists. Both are added by
-  JavaScript; without it, readers get the plain text and the /glossary/ page.
+  Reading aids for toolkit text: tooltips (tooltip.js) for glossary terms and
+  citations, the glossary side panel (with glossary terms linked from the
+  text), citation links to the References page, and interactive checklists.
+  All are added by JavaScript; without it, readers get the plain text, plain
+  citation links, and the /glossary/ page.
 */}}
+{{ with resources.Get "js/tooltip.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{ end }}
 {{ partial "glossary-panel.html" . }}
+{{ with resources.Get "js/citations.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{ end }}
 {{ with resources.Get "js/checklists.js" | minify | fingerprint }}
 <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
 {{ end }}

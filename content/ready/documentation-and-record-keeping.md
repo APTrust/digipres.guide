@@ -1,5 +1,5 @@
 ---
-title: "What's in your toolbox?"
+title: "Documentation and Record Keeping"
 stub: true
 ---
 

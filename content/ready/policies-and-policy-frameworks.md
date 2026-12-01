@@ -1,5 +1,5 @@
 ---
-title: "Digital preservation is a strategy, not a tool"
+title: "Policies and Policy Frameworks"
 stub: true
 ---
 

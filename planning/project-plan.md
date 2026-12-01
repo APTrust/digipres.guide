@@ -114,7 +114,7 @@ Which situations appear depends on their Status. Before launch, everything excep
 - [ ] Glossary: the final term list, and which source's definition to show for each term. A first version from the Nov 10 draft is on the site at `/glossary/`, showing every source's definition (cleared to be public on Nov 17). Re-run `scripts/import_glossary.py` on each new draft.
 - [ ] Figures: source files (SVG preferred) and alt text for the cycle diagram and the two workflow diagrams. If none exist, we'll redraw them.
 - [ ] Tools tab: check URLs and notes for the tools you know.
-- [ ] CLIR: whether Pocket Burgundy branding is required. (Nov 20: CLIR's official brandmark is now in the footer, per CLIR's 2017 Brand Guidelines.)
+- [x] CLIR: whether Pocket Burgundy branding is required. (Nov 20: CLIR's official brandmark is now in the footer, per CLIR's 2017 Brand Guidelines.)
 - [x] A content license: CLIR chose CC BY-NC 4.0 International (Nov 20). Shown in the footer and on the About page.
 
 ### Follow-ups from Phase 2
@@ -132,8 +132,8 @@ The import script, [`scripts/import_manuscript.py`](../scripts/import_manuscript
 1. **Receive the final .docx** (Dec 15) and save it in `content-drafts/`.
 2. **Re-run the import.** pandoc converts the .docx to Markdown and splits it into one page per section, following a heading-to-page map in the script. It drops working material (outline, author assignments, timeline), moves each footnote to the page that cites it, and extracts the figures. It warns about any mapped heading it can't find and any path-data section left without a page. Re-run `scripts/import_glossary.py` too.
 3. **Review the changes privately.** Compare the new pages in `private/content/` with the draft import (for example, by copying the old folder aside first and diffing).
-4. **Keep URLs stable.** When a heading is renamed, update its text in the script's map and keep the page ID. Anything that moves gets a redirect (a Hugo alias).
-5. **Reconcile the path data.** The build fails if a path step links to a section that was renamed or removed. We fix those failures in the sheet's Sections tab and re-run the converter.
+4. **Section URLs follow the headings.** Since Dec 1, each section's ID (its URL and anchor) is made from its heading in the manuscript. Until launch, a renamed heading just gets a new ID; after launch, its old ID is pinned in the script so links don't break.
+5. **Reconcile the path data.** The converter stops if a step on the Steps tab points to a section that no longer exists. We update those steps, and the Sections tab copy, in the sheet and re-run the converter.
 6. **Section authors review their own pages** (Jan 11 to 22) on the preview site.
 7. **Freeze URLs and send the list to CLIR** (Jan 15).
 
@@ -141,8 +141,8 @@ The draft has issues the final manuscript should settle, because the site depend
 
 - The cycle figure describes five stages (Prepare, Curate, Check, Transfer, Save & Maintain), but the CURATE text has four headings, and Check has no heading of its own.
 - The phase names now read LEARN, READY, CURATE, and PRESERVE. The conclusion still says CREATE.
-- The four figures need alt text. The import leaves it empty.
-- CURATE's "Check" and the Conclusion and Works Cited are bold paragraphs rather than headings. The import handles this, but real headings in the final manuscript would be safer.
+- Dec 1: the ten figures have draft alt text in `content-drafts/figure-alt.md` (not committed), for the authors to review. Three CURATE captions still read "[Please insert caption text]".
+- CURATE's "Check" and the Conclusion and References are bold paragraphs rather than headings. The import handles this, but real headings in the final manuscript would be safer.
 - The draft's Further Reading appendix is unfinished, so it isn't imported yet. Each phase's "Further Resources with Annotation" becomes its own page (for example `/learn/further-resources/`).
 
 ### Keeping the toolkit text private

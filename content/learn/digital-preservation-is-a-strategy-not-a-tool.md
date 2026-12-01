@@ -1,5 +1,5 @@
 ---
-title: "Building knowledge, skills, and abilities"
+title: "Digital Preservation is a strategy, not a tool"
 stub: true
 ---
 

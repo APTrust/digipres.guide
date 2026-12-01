@@ -124,7 +124,8 @@ def main(argv):
         print("Problems; no files were changed:\n  - " + "\n  - ".join(problems), file=sys.stderr)
         sys.exit(1)
     terms.sort(key=lambda t: t["term"].lower())
-    out = write_yaml("glossary.yaml", {"sources": SOURCE_INFO, "terms": terms}, src.name)
+    out = write_yaml("glossary.yaml", {"sources": SOURCE_INFO, "terms": terms}, src.name,
+                     by="scripts/import_glossary.py", how="re-run it on the manuscript draft")
     print(f"wrote {out.relative_to(out.parent.parent)}: {len(terms)} terms, "
           f"{sum(len(t['definitions']) for t in terms)} definitions")
 

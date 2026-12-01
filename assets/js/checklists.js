@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Interactive checklists. The import turns the manuscript's ☐ items into task
+// Interactive checklists. The import turns the manuscript's checklists into task
 // lists (<ul class="checklist">), which Hugo renders as disabled checkboxes.
 // This script makes them clickable and saves what's ticked in the reader's own
 // browser (localStorage), so progress survives a reload. Nothing is sent
@@ -24,12 +24,25 @@
 
   var state = load();
 
+  // A titled checklist can be split into groups (p.checklist-group headings
+  // between several lists). Lists that follow one another, with only group or
+  // note paragraphs between them, share one progress bar after the last list.
+  var groups = [];
   document.querySelectorAll("ul.checklist").forEach(function (list) {
+    var prev = list.previousElementSibling;
+    while (prev && prev.matches("p.checklist-group, p.checklist-note")) prev = prev.previousElementSibling;
+    var last = groups[groups.length - 1];
+    if (prev && last && last[last.length - 1] === prev) last.push(list);
+    else groups.push([list]);
+  });
+
+  groups.forEach(function (lists) {
+    var list = lists[lists.length - 1];
     var scope = list.closest("[data-checklist]");
     var name = scope ? scope.dataset.checklist : window.location.pathname;
     var items = [];
 
-    list.querySelectorAll(":scope > li").forEach(function (li) {
+    lists.forEach(function (l) { l.querySelectorAll(":scope > li").forEach(function (li) {
       var box = li.querySelector(":scope > input[type=checkbox], :scope > p > input[type=checkbox]");
       if (!box) return;
       // Put the box and its text in a label, so the whole line is clickable.
@@ -41,7 +54,7 @@
       box.removeAttribute("disabled");
       box.checked = !!(state[name] && state[name][text]);
       items.push({ box: box, text: text });
-    });
+    }); });
     if (!items.length) return;
 
     var bar = document.createElement("p");
